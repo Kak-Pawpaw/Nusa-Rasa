@@ -1,0 +1,456 @@
+:root {
+      --green:  #2ecc71;
+      --green-dark: #1b7943;
+      --red:    #e74c3c;
+      --yellow: #f1c40f;
+      --gold:   #f39c12;
+      --blue:   #3498db;
+      --purple: #9b59b6;
+      --orange: #e67e22;
+      --dark:   #0a1210;
+      --card:   rgba(16, 36, 28, 0.82);
+      --border: rgba(241, 196, 15, 0.28);
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--dark);
+      color: #fff;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    /* ── BACKGROUND CANVAS ── */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── GAME WRAPPER ── */
+    #game-wrapper {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    /* ── CAMERA FEED ── */
+    #camVideo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      opacity: 0.38;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* ── GAME CANVAS ── */
+    #gameCanvas {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      cursor: crosshair;
+    }
+
+    /* ── TOP BAR & QUICK CONTROLS ── */
+    #top-controls {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      z-index: 50;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      color: #fff;
+      padding: 9px 15px;
+      border-radius: 12px;
+      font-family: 'Fredoka One', sans-serif;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s, border-color 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ctrl-btn:hover {
+      background: rgba(241, 196, 15, 0.2);
+      border-color: var(--yellow);
+      transform: scale(1.04);
+    }
+    .ctrl-btn.active-mode {
+      border-color: var(--green);
+      background: rgba(46, 204, 113, 0.22);
+    }
+
+    /* ── HUD ── */
+    #hud {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .hud-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      border-radius: 14px;
+      padding: 8px 16px;
+      font-family: 'Fredoka One', sans-serif;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+    #hud-score { font-size: clamp(18px, 2.5vw, 24px); color: var(--yellow); }
+    #hud-lives { font-size: clamp(18px, 2.2vw, 22px); }
+    #hud-timer { font-size: clamp(16px, 2vw, 20px); color: var(--green); }
+    #hud-mode-badge {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 12px;
+      color: #ddd;
+    }
+
+    /* ── MISSION PANEL ── */
+    #mission-panel {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 20;
+      background: rgba(12, 55, 34, 0.88);
+      border: 2px solid var(--yellow);
+      border-radius: 16px;
+      padding: 12px 16px;
+      max-width: 290px;
+      backdrop-filter: blur(8px);
+      text-align: right;
+      pointer-events: none;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+    }
+    #mission-target-emoji { font-size: 32px; margin-bottom: 2px; }
+    #mission-title {
+      font-family: 'Fredoka One', sans-serif;
+      font-size: 17px;
+      color: var(--yellow);
+      margin-bottom: 4px;
+    }
+    #mission-desc { font-size: 13px; line-height: 1.45; color: #f0f0f0; }
+    #mission-avoid { font-size: 12px; color: #ff8a80; margin-top: 6px; font-weight: 700; }
+
+    /* ── MOUTH INDICATOR ── */
+    #mouth-status {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      border-radius: 40px;
+      padding: 9px 20px;
+      font-family: 'Fredoka One', sans-serif;
+      font-size: clamp(13px, 1.8vw, 17px);
+      transition: background 0.2s, border-color 0.2s;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    #mouth-status.open {
+      background: rgba(46, 204, 113, 0.32);
+      border-color: var(--green);
+    }
+    #mouth-status.closed {
+      background: rgba(241, 196, 15, 0.22);
+      border-color: var(--yellow);
+    }
+    #mouth-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #888;
+      transition: background 0.2s;
+    }
+    #mouth-status.open #mouth-dot {
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+    }
+    #mouth-status.closed #mouth-dot {
+      background: var(--yellow);
+      box-shadow: 0 0 10px var(--yellow);
+    }
+
+    /* ── SCREENS ── */
+    .screen {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(16, 44, 32, 0.95) 0%, rgba(7, 14, 11, 0.98) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      z-index: 30;
+      padding: 20px;
+      gap: 14px;
+      overflow-y: auto;
+    }
+    .screen h1 {
+      font-family: 'Fredoka One', sans-serif;
+      font-size: clamp(28px, 4.8vw, 52px);
+      line-height: 1.15;
+    }
+    .screen p {
+      font-size: clamp(13px, 1.8vw, 17px);
+      max-width: 640px;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+    .badge-itcas {
+      background: linear-gradient(135deg, rgba(241, 196, 15, 0.2), rgba(46, 204, 113, 0.2));
+      border: 1px solid var(--yellow);
+      color: var(--yellow);
+      font-weight: 800;
+      font-size: 12px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+    .title-green { color: var(--green); text-shadow: 0 4px 20px rgba(46, 204, 113, 0.35); }
+    .title-blue { color: var(--blue); }
+    .title-yellow { color: var(--yellow); text-shadow: 0 4px 18px rgba(241, 196, 15, 0.3); }
+    .subtitle-yellow {
+      font-family: 'Fredoka One', sans-serif;
+      font-size: clamp(16px, 2.5vw, 24px);
+      color: var(--yellow);
+    }
+    .text-green { color: var(--green); }
+    .text-yellow { color: var(--yellow); }
+
+    .info-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 20px;
+      max-width: 650px;
+      width: 100%;
+      text-align: left;
+    }
+    .info-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 6px 0;
+      font-size: clamp(13px, 1.6vw, 15px);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 4px;
+    }
+    .btn {
+      font-family: 'Fredoka One', sans-serif;
+      font-size: clamp(16px, 2vw, 20px);
+      padding: 12px 32px;
+      border: none;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      letter-spacing: 0.4px;
+    }
+    .btn:hover {
+      transform: scale(1.06);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
+    }
+    .btn-green  { background: linear-gradient(135deg, #2ecc71, #1b9e54); color: #fff; }
+    .btn-orange { background: linear-gradient(135deg, #f39c12, #d35400); color: #fff; }
+    .btn-blue   { background: linear-gradient(135deg, #3498db, #2980b9); color: #fff; }
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid var(--yellow);
+      color: var(--yellow);
+    }
+
+    /* ── MISSION SELECT GRID ── */
+    #mission-select-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 10px;
+      max-width: 820px;
+      width: 100%;
+      max-height: 56vh;
+      overflow-y: auto;
+      padding: 6px;
+    }
+    .mission-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 10px;
+      cursor: pointer;
+      transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+      text-align: center;
+      position: relative;
+    }
+    .mission-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--green);
+      box-shadow: 0 0 18px rgba(46, 204, 113, 0.35);
+    }
+    .mission-card .mc-emoji { font-size: 34px; margin-bottom: 4px; }
+    .mission-card .mc-title { font-family: 'Fredoka One', sans-serif; font-size: 15px; color: var(--yellow); }
+    .mission-card .mc-desc { font-size: 11px; color: #cbd5e1; margin-top: 3px; font-weight: 700; }
+    .mission-card .mc-region { font-size: 10px; color: var(--green); margin-top: 3px; }
+    .mission-card .mc-best {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      font-size: 10px;
+      background: rgba(241, 196, 15, 0.2);
+      color: var(--yellow);
+      padding: 2px 6px;
+      border-radius: 8px;
+      font-weight: 800;
+    }
+
+    /* ── ENCYCLOPEDIA / PUSTAKA MODAL ── */
+    #pustaka-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      max-width: 840px;
+      width: 100%;
+      max-height: 55vh;
+      overflow-y: auto;
+      padding: 6px;
+      text-align: left;
+    }
+    .pustaka-item {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .pustaka-item h4 {
+      font-family: 'Fredoka One', sans-serif;
+      color: var(--yellow);
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+    .pustaka-item .p-origin {
+      font-size: 11px;
+      color: var(--green);
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+    .pustaka-item p {
+      font-size: 12px;
+      line-height: 1.45;
+      color: #e2e8f0;
+    }
+
+    /* ── COUNTDOWN ── */
+    #countdown-num { font-family: 'Fredoka One', sans-serif; font-size: clamp(72px, 12vw, 110px); line-height: 1; color: var(--yellow); }
+    #countdown-label { font-family: 'Fredoka One', sans-serif; font-size: clamp(18px, 3vw, 26px); color: var(--green); }
+
+    /* ── RESULTS SCREEN ── */
+    #results-screen .grade { font-family: 'Fredoka One', sans-serif; font-size: clamp(56px, 9vw, 80px); line-height: 1; }
+    #results-screen .grade.S { color: var(--yellow); }
+    #results-screen .grade.A { color: var(--green);  }
+    #results-screen .grade.B { color: var(--blue);   }
+    #results-screen .grade.C { color: var(--orange); }
+    #results-screen .grade.D { color: var(--orange); }
+    #results-screen .grade.F { color: var(--red);    }
+    #results-score { font-family: 'Fredoka One', sans-serif; font-size: 24px; color: var(--yellow); }
+    .results-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+    /* ── OVERLAYS ── */
+    #flash {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s;
+    }
+    #combo-banner {
+      position: absolute;
+      top: 28%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      z-index: 22;
+      pointer-events: none;
+      font-family: 'Fredoka One', sans-serif;
+      font-size: clamp(32px, 5vw, 50px);
+      color: var(--yellow);
+      text-shadow: 0 0 20px var(--yellow), 0 3px 0 rgba(0, 0, 0, 0.6);
+      transition: transform 0.15s cubic-bezier(0.17, 0.67, 0.25, 1.4), opacity 0.3s;
+    }
+    #combo-banner.show { transform: translate(-50%, -50%) scale(1); }
+    #mission-flash {
+      position: absolute;
+      top: 48%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.5);
+      z-index: 28;
+      pointer-events: none;
+      font-family: 'Fredoka One', sans-serif;
+      font-size: clamp(22px, 4vw, 44px);
+      text-align: center;
+      opacity: 0;
+      text-shadow: 0 0 25px currentColor, 0 2px 6px rgba(0,0,0,0.8);
+      transition: none;
+    }
+
+    /* ── PORTRAIT WARNING (DISMISSIBLE FOR FLEXIBILITY) ── */
+    @media (orientation: portrait) {
+      #portrait-warn:not(.dismissed) { display: flex !important; }
+    }
+    #portrait-warn {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 14, 11, 0.96);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 18px;
+      padding: 28px;
+      flex-direction: column;
+      gap: 14px;
+    }
+    #portrait-warn span { font-size: 54px; }
